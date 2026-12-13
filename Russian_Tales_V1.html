@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Русские сказки в реальной жизни — интерактивный путеводитель</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://api-maps.yandex.ru/2.1/?apikey=8bb264e7-caa7-4cb0-8191-248220ecf346&lang=ru_RU"></script>
+<link href="https://fonts.googleapis.com/css2?family=Ruslan+Display&family=Marck+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--parchment:#f1e4c3;--ink:#2b1a0e;--cinnabar:#8b1a1a;--gold:#b8860b;--gold-light:#d9b56a;--olive:#5a5a2a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'PT Serif',serif;color:var(--ink);background:radial-gradient(ellipse at top,#f7ecd0 0%,var(--parchment) 40%,#d9c48f 100%);background-attachment:fixed;min-height:100vh;line-height:1.6}
+body::before{content:"";position:fixed;inset:0;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.2 0 0 0 0 0.15 0 0 0 0 0.08 0 0 0 0.08 0'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");pointer-events:none;opacity:.5;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 20px}
+
+header.hero{text-align:center;padding:70px 20px 40px;position:relative}
+header.hero::before,header.hero::after{content:"❦ ❦ ❦";display:block;font-size:1.6rem;color:var(--gold);letter-spacing:20px;margin:20px 0}
+header.hero h1{font-family:'Ruslan Display',cursive;font-size:clamp(2.2rem,6vw,4rem);color:var(--cinnabar);margin:0 0 12px;letter-spacing:3px;text-shadow:2px 2px 0 rgba(184,134,11,.25);line-height:1.2}
+header.hero .sub{font-family:'Marck Script',cursive;font-size:clamp(1.2rem,2.5vw,1.8rem);color:var(--olive);margin:0 0 20px}
+header.hero .lead{max-width:740px;margin:0 auto;font-size:1.05rem;line-height:1.75}
+
+.map-block{background:linear-gradient(180deg,#fbf3dd,#f1e4c3);border:3px double var(--cinnabar);border-radius:6px;padding:25px;box-shadow:0 8px 30px rgba(43,26,14,.15);margin:30px 0 50px;position:relative}
+.map-block::before{content:"";position:absolute;top:8px;left:8px;right:8px;bottom:8px;border:1px solid var(--gold-light);border-radius:4px;pointer-events:none}
+.map-block h2{font-family:'Ruslan Display',cursive;color:var(--cinnabar);text-align:center;margin:0 0 6px;font-size:1.8rem;letter-spacing:2px}
+.map-block .hint{text-align:center;color:#6a4b2a;font-style:italic;margin:0 0 16px;font-size:.95rem}
+#map{height:520px;border-radius:4px;border:2px solid var(--gold)}
+.seal-marker{background:radial-gradient(circle at 30% 30%,#c8a050,#8b1a1a 70%);color:#fff8e7;border:2px solid #f1e4c3;border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-family:'Ruslan Display',cursive;font-size:1.15rem;box-shadow:0 3px 8px rgba(0,0,0,.4);cursor:pointer;transition:transform .2s}
+.seal-marker:hover{transform:scale(1.15)}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-bottom:60px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:580px){.grid{grid-template-columns:1fr}}
+.card{background:#fbf3dd;border:2px solid var(--gold);border-radius:4px;overflow:hidden;cursor:pointer;transition:transform .35s ease,box-shadow .35s ease,border-color .35s;display:flex;flex-direction:column;opacity:0;transform:translateY(30px)}
+.card.visible{opacity:1;transform:translateY(0)}
+.card:hover{transform:translateY(-6px);box-shadow:0 14px 32px rgba(139,26,26,.25);border-color:var(--cinnabar)}
+.card .img-wrap{position:relative;width:100%;height:210px;overflow:hidden;border-bottom:2px solid var(--gold);background:linear-gradient(135deg,#efe2c0,#e2d0a6)}
+.card .img-wrap img{width:100%;height:100%;object-fit:cover;display:block}
+.card .img-wrap .ph{font-size:3rem;color:var(--gold);opacity:.6;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.card .num{position:absolute;top:10px;left:10px;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#c8a050,#8b1a1a 70%);color:#fff8e7;display:flex;align-items:center;justify-content:center;font-family:'Ruslan Display',cursive;font-size:1.35rem;border:2px solid #f1e4c3;box-shadow:0 3px 8px rgba(0,0,0,.35);z-index:2}
+.card .body{padding:18px 20px 20px;flex:1;display:flex;flex-direction:column}
+.card h3{font-family:'Ruslan Display',cursive;color:var(--cinnabar);margin:0 0 10px;font-size:1.15rem;line-height:1.3;text-transform:uppercase;letter-spacing:.5px}
+.card .region{display:inline-block;background:var(--gold-light);color:#3a2a10;padding:3px 10px;border-radius:12px;font-size:.8rem;margin-bottom:10px;align-self:flex-start;border:1px solid var(--gold)}
+.card p{margin:0;font-size:.93rem;color:#4a3820;line-height:1.55;flex:1}
+.card .more{margin-top:14px;color:var(--cinnabar);font-style:italic;font-size:.85rem;text-align:right;letter-spacing:.5px}
+
+.modal{position:fixed;inset:0;background:rgba(43,26,14,.78);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px;backdrop-filter:blur(3px)}
+.modal.open{display:flex;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-content{background:linear-gradient(180deg,#fbf3dd,#f1e4c3);max-width:820px;width:100%;max-height:90vh;overflow-y:auto;border:4px double var(--cinnabar);border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.5);position:relative;animation:slideIn .4s ease}
+@keyframes slideIn{from{transform:translateY(40px) scale(.95);opacity:0}to{transform:none;opacity:1}}
+.modal-close{position:absolute;top:10px;right:14px;background:var(--cinnabar);color:#fff8e7;border:2px solid var(--gold);width:40px;height:40px;border-radius:50%;font-size:1.3rem;cursor:pointer;z-index:2;font-family:'Ruslan Display',cursive;transition:transform .2s}
+.modal-close:hover{transform:rotate(90deg)}
+.modal-img{width:100%;height:320px;object-fit:cover;display:block;border-bottom:3px double var(--gold)}
+.modal-body{padding:28px 34px 34px}
+.modal-body h2{font-family:'Ruslan Display',cursive;color:var(--cinnabar);margin:0 0 8px;font-size:1.8rem;line-height:1.25}
+.modal-body .meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.modal-body .meta span{background:var(--gold-light);color:#3a2a10;padding:4px 12px;border-radius:12px;font-size:.85rem;border:1px solid var(--gold)}
+.modal-body .quote{font-family:'Marck Script',cursive;font-size:1.35rem;color:var(--olive);border-left:4px solid var(--cinnabar);padding:8px 0 8px 18px;margin:18px 0;line-height:1.45;font-style:italic}
+.modal-body .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0;padding:16px;background:rgba(184,134,11,.08);border:1px dashed var(--gold);border-radius:4px}
+.modal-body .facts div{font-size:.9rem}
+.modal-body .facts b{color:var(--cinnabar);display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.modal-body p{line-height:1.8;margin:14px 0;text-align:justify}
+.modal-body p::first-letter{font-size:2.2em;float:left;line-height:1;margin-right:6px;color:var(--cinnabar);font-family:'Ruslan Display',cursive}
+.modal-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.link{display:inline-block;padding:10px 20px;background:var(--cinnabar);color:#fff8e7;text-decoration:none;border-radius:4px;font-family:'Ruslan Display',cursive;letter-spacing:1px;border:2px solid var(--gold);transition:background .2s;cursor:pointer;font-size:1rem}
+.link:hover{background:#a52020}
+.link.secondary{background:var(--olive)}
+.link.secondary:hover{background:#6f6f35}
+
+footer{text-align:center;padding:40px 20px;border-top:3px double var(--cinnabar);color:#5a4a3a;font-size:.9rem;margin-top:40px}
+footer::before{content:"❦ ❦ ❦";display:block;font-size:1.4rem;color:var(--gold);letter-spacing:20px;margin-bottom:20px}
+footer a{color:var(--cinnabar);text-decoration:none}
+footer a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <h1>Русские сказки<br>в реальной жизни</h1>
+    <div class="sub">путешествие по местам силы русской земли</div>
+    <p class="lead">Двенадцать остановок — от псковских дубрав до алтайских снегов. Здесь былины обретают плоть, а предания — адрес. Листайте страницы маршрута, кликайте на карту и открывайте Россию, какой её помнят сказители.</p>
+  </header>
+  <section class="map-block">
+    <h2>Карта маршрута</h2>
+    <p class="hint">Печати на карте пронумерованы по порядку пути. Нажмите на печать, чтобы открыть предание об этом месте</p>
+    <div id="map"></div>
+  </section>
+  <h2 style="font-family:'Ruslan Display',cursive;color:var(--cinnabar);text-align:center;font-size:2rem;margin:0 0 30px;letter-spacing:2px">Двенадцать остановок</h2>
+  <div class="grid" id="grid"></div>
+  <footer>
+    <p><b>«Русские сказки в реальной жизни»</b> — интерактивный путеводитель по регионам России.</p>
+    <p>Источники: А. Н. Афанасьев «Народные русские сказки» (1855–1863); П. Н. Рыбников «Песни, собранные П. Н. Рыбниковым» (1861–1867); А. М. Гильфердинг «Онежские былины» (1873); материалы Википедии и официальных сайтов музеев-заповедников.</p>
+    <p>Фотографии предоставлены проектом «Викимедиа» (ru.wikipedia.org) по лицензии CC BY-SA.</p>
+    <p>Картографические данные — «Яндекс Карты». <a href="https://yandex.ru/legal/maps_termsofuse" target="_blank" rel="noopener">Условия использования сервиса Яндекс.Карты</a></p>
+    <p>© 2026 · Учебный проект</p>
+  </footer>
+</div>
+<div class="modal" id="modal">
+  <div class="modal-content" id="modalContent">
+    <button class="modal-close" id="modalClose" aria-label="Закрыть">✕</button>
+    <img class="modal-img" id="mImg" alt="">
+    <div class="modal-body">
+      <h2 id="mTitle"></h2>
+      <div class="meta" id="mMeta"></div>
+      <div class="quote" id="mQuote"></div>
+      <div class="facts" id="mFacts"></div>
+      <p id="mText"></p>
+      <div class="modal-actions">
+        <a class="link" id="mLink" target="_blank" rel="noopener">Читать в Википедии →</a>
+        <button class="link secondary" id="mShowMap">📍 Показать на карте</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const STOPS = [
+  { n:1, title:"Михайловское — Лукоморье", region:"Псковская область", tale:"Сказки Арины Родионовны", year:"1824–1826", lat:57.0347, lng:32.4786, wiki:["Михайловское (музей-заповедник)","Пушкинские Горы"], quote:"«У лукоморья дуб зелёный; златая цепь на дубе том…»", facts:[["Регион","Псковская область"],["Годы ссылки поэта","1824–1826"],["Сказок записано","7"],["Песен записано","10"]], text:"Родовое имение Пушкиных, куда поэт был сослан в 1824 году. Здесь он слушал сказки няни Арины Родионовны Яковлевой и записал семь из них — в том числе «Сказку о мёртвой царевне и о семи богатырях», «Сказку о рыбаке и рыбке», «Сказку о царе Салтане». В 2021 году в заповеднике открылась экспозиция «Древнее Лукоморье», связавшая пушкинский образ с реальными псковскими дубравами. Сегодня музей входит в туристический маршрут «Серебряное ожерелье России».", link:"https://ru.wikipedia.org/wiki/Михайловское_(музей-заповедник)" },
+  { n:2, title:"Остров Кижи", region:"Республика Карелия", tale:"Былины Олонецкой губернии", year:"1714 / ЮНЕСКО 1990", lat:62.0676, lng:35.2244, wiki:["Кижи"], quote:"«Построена без единого гвоздя — как в сказке, за одну ночь»", facts:[["Регион","Республика Карелия"],["Церковь Преображения","1714 г."],["Глав на церкви","22"],["Список ЮНЕСКО","с 1990 г."]], text:"Жемчужина русского деревянного зодчества. Церковь Преображения Господня, построенная в 1714 году после пожара, венчается двадцатью двумя главами и стала вершиной плотницкого мастерства. Карелия — родина былинного эпоса: именно здесь, в Олонецкой губернии, П. Н. Рыбников записывал былины (сборник выходил в 1861–1867 годах), а А. М. Гильфердинг собрал «Онежские былины» (1873) — сказания о Садко, Вольге и Микуле Селяниновиче.", link:"https://ru.wikipedia.org/wiki/Кижи" },
+  { n:3, title:"Малые Корелы", region:"Архангельская область", tale:"Сказы Поморья", year:"основан в 1964", lat:64.4797, lng:40.4539, wiki:["Малые Корелы"], quote:"Живая летопись Русского Севера", facts:[["Регион","Архангельская область"],["Основан","17 июля 1964 г."],["Площадь","около 140 га"],["Памятников","более 120"]], text:"Крупнейший музей деревянного зодчества под открытым небом на Русском Севере. Сюда свезены избы, часовни, мельницы и амбары из окрестных деревень — постройки XVI–XIX веков. Именно в Архангельской области, на реках Мезени и Пинеге, записывались былины и сказки великой сказительницы Марии Дмитриевны Кривополеновой (1843–1924), покорившей Петроград выступлениями 1915–1916 годов. Малые Корелы — воплощённый в дереве северный терем из сказки.", link:"https://ru.wikipedia.org/wiki/Малые_Корелы" },
+  { n:4, title:"Великий Устюг — вотчина Деда Мороза", region:"Вологодская область", tale:"Морозко · Мороз Иванович", year:"1207 / 1999", lat:60.7628, lng:46.3089, wiki:["Великий Устюг"], quote:"«Мороз не велик, да стоять не велит»", facts:[["Регион","Вологодская область"],["Первое упоминание","1207 г."],["Статус родины Деда Мороза","с 1999 г."],["Открытие Дома Деда Мороза","25 декабря 1999 г."]], text:"Впервые город Устюг упоминается в летописи под 1207 годом: он стоял на слиянии Сухоны и Юга и был форпостом русского Севера и центром солеварения. Образ зимнего волшебника живёт в народной сказке «Морозко» из сборника А. Н. Афанасьева «Народные русские сказки» (1855–1863) и в сказке В. Ф. Одоевского «Мороз Иванович» (1841). В 1999 году Великий Устюг получил статус официальной родины Деда Мороза — сегодня это один из самых посещаемых сказочных адресов России.", link:"https://ru.wikipedia.org/wiki/Великий_Устюг" },
+  { n:5, title:"Мышкин — город, спасённый мышью", region:"Ярославская область", tale:"Легенда о спасении князя", year:"герб 1778", lat:57.7917, lng:38.4583, wiki:["Мышкин"], quote:"По преданию, мышь разбудила спящего князя и спасла ему жизнь", facts:[["Регион","Ярославская область"],["Герб утверждён","31 августа 1778 г."],["Утвердила","Екатерина II"],["Музей мыши","открыт 1 мая 1990 г."]], text:"По сказанию, князь Фёдор Мстиславский уснул на берегу Волги, и к нему подползла ядовитая змея; мышь разбудила князя, спасши его от укуса. В память об этом город получил имя Мышкин, а 31 августа 1778 года Екатерина II утвердила его герб: в верхней части — идущий медведь (символ Ярославля), в нижней — серая мышь на червлёном поле. 1 мая 1990 года в Мышкине открылся Музей мыши — один из первых «сказочных» музеев в стране.", link:"https://ru.wikipedia.org/wiki/Мышкин" },
+  { n:6, title:"Синь-камень", region:"Ярославская область", tale:"Былина о Вольге Всеславьевиче", year:"глубокая древность", lat:56.7386, lng:38.7819, wiki:["Синий камень"], quote:"«Как на том камени на Синем сидел Вольга Всеславьевич с дружиной»", facts:[["Регион","Ярославская область"],["Место","подножие Александровой горы"],["Масса валуна","около 12 т"],["Размеры","≈ 3 × 2,2 м"]], text:"Синь-камень — ледниковый валун у подножия Александровой горы на берегу Плещеева озера близ Переславля-Залесского. В былине о Вольге Всеславьевиче богатырь поднимает этот камень и беседует с волхвами. В Средние века камень пытались спрятать: житие святого Иринарха Ростовского рассказывает, как дьякон Онуфрий сбросил его в глубокий колодец. Впоследствии валун вновь оказался на берегу — и стал местом паломничества и фольклорных экспедиций.", link:"https://ru.wikipedia.org/wiki/Синий_камень" },
+  { n:7, title:"Кострома — царство Снегурочки", region:"Костромская область", tale:"Снегурочка", year:"пьеса 1873 / терем 2008", lat:57.7782, lng:40.9325, wiki:["Терем Снегурочки","Снегурочка","Кострома"], quote:"«Дочь Деда Мороза и Весны-Красны, не знавшая, что такое любовь»", facts:[["Регион","Костромская область"],["Пьеса А. Н. Островского","1873"],["Опера Н. А. Римского-Корсакова","премьера 1882"],["Открытие Терема Снегурочки","2008"]], text:"Кострома впервые названа в Ипатьевской летописи под 1213 годом. В 1873 году А. Н. Островский, опираясь на сказку, опубликованную А. Н. Афанасьевым, написал пьесу «Снегурочка», а в 1882 году состоялась премьера одноимённой оперы Н. А. Римского-Корсакова. В 2008 году в Костроме открылся «Терем Снегурочки» — первый в России сказочный музей, посвящённый внучке Деда Мороза, с ледяной комнатой и Музеем моды. Связана Костромская земля и с усадьбой Щелыково, где Островский провёл последние годы.", link:"https://ru.wikipedia.org/wiki/Снегурочка" },
+  { n:8, title:"Озеро Светлояр — невидимый Китеж", region:"Нижегородская область", tale:"Легенда о граде Китеже", year:"публикация 1843", lat:56.8186, lng:45.0931, wiki:["Светлояр"], quote:"«В тихую погоду над озером слышен звон невидимых колоколов»", facts:[["Регион","Нижегородская область"],["Площадь","около 12 га"],["Глубина","до 36 м"],["Статус","памятник природы федерального значения"]], text:"Светлояр — озеро в Нижегородском Заволжье, близ села Владимирское Воскресенского района: при площади около 12 гектаров его глубина достигает 36 метров, а форма почти правильного овала до сих пор удивляет исследователей. По легенде, во время нашествия Батыя праведный град Китеж ушёл под воду, чтобы не достаться врагу. Впервые легенду опубликовал С. П. Меледин в журнале «Москвитянин» (1843) — им был передан и список «Китежского летописца», легший в основу «Сказания о невидимом граде Китеже и деве Февронии».", link:"https://ru.wikipedia.org/wiki/Светлояр" },
+  { n:9, title:"Карачарово — родина Ильи Муромца", region:"Владимирская область", tale:"Былины киевского цикла", year:"запись 1861", lat:55.5750, lng:46.0750, wiki:["Карачарово (Муром)","Илья Муромец"], quote:"«Из того ли то из города из Мурома, из того ли села да Карачарова»", facts:[["Регион","Владимирская область"],["Былинный герой","Илья Муромец"],["Первые записи","П. Н. Рыбников, 1861"],["Святыня","источник святого Илии"]], text:"Согласно былинам киевского цикла, Илья Муромец — крестьянский сын из села Карачарова под Муромом, что стоит на берегу Оки. По былинному тексту, записанному П. Н. Рыбниковым, тридцать лет он сидел на печи, пока калики перехожие не вернули ему силу. На окраине Карачарова, по преданию, из-под копыта богатырского коня пробился родник — ныне это благоустроенный святой источник с часовней и купелью.", link:"https://ru.wikipedia.org/wiki/Илья_Муромец" },
+  { n:10, title:"Знаменское — колыбель «Аленького цветочка»", region:"Оренбургская область", tale:"Аленький цветочек", year:"сказка 1858", lat:53.5500, lng:51.9500, wiki:["Аксаково (Бугурусланский район)","Аленький цветочек","Аксаков, Сергей Тимофеевич"], quote:"«В некотором царстве, в некотором государстве жил-был купец, именитый человек…»", facts:[["Регион","Оренбургская область"],["Усадьба","Знаменское (Ново-Аксаково)"],["Автор","С. Т. Аксаков (1791–1859)"],["Сказительница","ключница Пелагея"]], text:"Родовая усадьба Аксаковых Знаменское (ныне село Аксаково Бугурусланского района Оренбургской области) — место, где прошло детство писателя. Именно здесь, во время тяжёлой болезни, маленький Серёжа впервые услышал от ключницы Пелагеи сказку, которую позже записал как «Аленький цветочек» (1858). Сегодня в селе работает музей-заповедник С. Т. Аксакова, а усадьба признана одним из центров усадебной культуры Южного Урала.", link:"https://ru.wikipedia.org/wiki/Аленький_цветочек" },
+  { n:11, title:"Медная гора — владения Хозяйки", region:"Свердловская область", tale:"Хозяйка Медной горы", year:"завод 1724 / сказ 1936", lat:56.4500, lng:60.1833, wiki:["Полевской","Хозяйка Медной горы (сказ)","Бажов, Павел Петрович"], quote:"«Всякий человек — мастер своего счастья»", facts:[["Регион","Свердловская область"],["Начало рудника","1718 г."],["Полевской завод","1724 г."],["Сказ Бажова","1936 г."]], text:"Гумешевское медное месторождение начали разрабатывать в 1718 году, а в 1724-м у подножия Медной горы пустили Полевской медеплавильный завод. Здесь, по словам Павла Петровича Бажова, он слушал рассказы деда-старателя и старых рабочих. Сказ «Медной горы Хозяйка» (1936) и весь сборник «Малахитовая шкатулка» (1939) превратили Полевской в столицу уральского сказа: сегодня город включён во всероссийский туристический маршрут «Бажовское путешествие».", link:"https://ru.wikipedia.org/wiki/Хозяйка_Медной_горы_(сказ)" },
+  { n:12, title:"Белуха — врата Беловодья", region:"Республика Алтай", tale:"Легенда о Беловодье", year:"XVIII–XX века", lat:49.8069, lng:86.5897, wiki:["Белуха (гора)","Беловодье"], quote:"«За высокими горами скрыта страна Беловодье, где праведники доживают век в мире и воле»", facts:[["Регион","Республика Алтай"],["Высота","4506 м"],["Носители легенды","старообрядцы"],["Н. К. Рерих","экспедиция 1926 г."]], text:"Белуха — высочайшая вершина Алтайских гор и всей Сибири (4506 м). С XVIII века среди старообрядцев бытовала легенда о Беловодье — праведной стране за горами, где нет «антихристовой» власти; она побуждала переселенцев уходить на Алтай и в Саяны. В 1926 году, во время Среднеазиатской экспедиции, Н. К. Рерих специально искал Беловодье и описал алтайские предания в «Листах дневника». Сегодня Белуха — символ сказочной, неведомой России.", link:"https://ru.wikipedia.org/wiki/Беловодье" }
+];
+const imgCache = {};
+async function getWikiImage(titles){const key = titles.join('|');if (imgCache[key] !== undefined) return imgCache[key];for (const t of titles){try{const r = await fetch('https://ru.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(t));if (!r.ok) continue;const d = await r.json();const src = (d.originalimage && d.originalimage.source) || (d.thumbnail && d.thumbnail.source);if (src){ imgCache[key] = src; return src; }}catch(e){}}imgCache[key] = null;return null;}
+const grid = document.getElementById('grid');
+STOPS.forEach(s => {const c = document.createElement('div');c.className = 'card';c.innerHTML = `<div class="img-wrap"><span class="ph">❖</span><div class="num">${s.n}</div></div><div class="body"><h3>${s.title}</h3><span class="region">${s.region}</span><p>${s.tale} · ${s.year}</p><div class="more">открыть предание →</div></div>`;c.addEventListener('click', () => openModal(s));grid.appendChild(c);getWikiImage(s.wiki).then(src => {if (!src) return;const wrap = c.querySelector('.img-wrap');wrap.querySelector('.ph').remove();const img = document.createElement('img');img.alt = s.title;img.loading = 'lazy';img.src = src;if (s.n === 9) img.style.objectPosition = 'top center';s.img = src;wrap.prepend(img);});});
+const obs = new IntersectionObserver(entries => {entries.forEach(e => { if (e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target);} });},{threshold:.1});document.querySelectorAll('.card').forEach(c => obs.observe(c));
+let myMap;ymaps.ready(init);
+function init() {myMap = new ymaps.Map("map", {center: [58.3, 50], zoom: 4,controls: ['zoomControl', 'fullscreenControl']});myMap.geoObjects.add(new ymaps.Polyline(STOPS.map(s => [s.lat, s.lng]), {}, {strokeColor: '#8b1a1a', strokeWidth: 3, strokeOpacity: 0.8, strokeStyle: 'dash'}));STOPS.forEach(s => {const markerLayout = ymaps.templateLayoutFactory.createClass('<div class="seal-marker">$[properties.iconCaption]</div>');const marker = new ymaps.Placemark([s.lat, s.lng], {iconCaption: s.n.toString(),hintContent: `${s.n}. ${s.title}`},{iconLayout: markerLayout,iconOffset: [-19, -19],iconShape: { type: 'Circle', coordinates: [19, 19], radius: 19 }});marker.events.add('click', () => openModal(s));myMap.geoObjects.add(marker);s.marker = marker;});}
+const modal = document.getElementById('modal');const modalContent = document.getElementById('modalContent');let currentStop = null;
+function openModal(s){currentStop = s;document.getElementById('mTitle').textContent = s.title;document.getElementById('mMeta').innerHTML = `<span>📍 ${s.region}</span><span>📜 ${s.tale}</span><span>🗓 ${s.year}</span>`;document.getElementById('mQuote').textContent = s.quote;document.getElementById('mFacts').innerHTML = s.facts.map(f => `<div><b>${f[0]}</b>${f[1]}</div>`).join('');document.getElementById('mText').textContent = s.text;document.getElementById('mLink').href = s.link;const img = document.getElementById('mImg');if (s.img){img.src = s.img; img.style.display = 'block';img.style.objectPosition = s.n === 9 ? 'top center' : 'center center';} else {img.style.display = 'none';getWikiImage(s.wiki).then(src => {if (src && currentStop === s){s.img = src; img.src = src; img.style.display = 'block';if (s.n === 9) img.style.objectPosition = 'top center';}});}modal.classList.add('open');document.body.style.overflow = 'hidden';requestAnimationFrame(() => { modalContent.scrollTop = 0; });}
+function closeModal(){modal.classList.remove('open');document.body.style.overflow = '';}
+document.getElementById('modalClose').addEventListener('click', closeModal);modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+document.getElementById('mShowMap').addEventListener('click', () => {if (!currentStop || !myMap) return;closeModal();myMap.setCenter([currentStop.lat, currentStop.lng], 10, {duration: 1200});});
+</script>
+</body>
+</html>
