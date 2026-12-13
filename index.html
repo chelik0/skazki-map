@@ -38,6 +38,7 @@ body::before{content:"";position:fixed;inset:0;
 section.block{padding:90px 0}
 .sec-title{font-family:'Ruslan Display',cursive;color:var(--cinnabar);font-size:clamp(1.6rem,3.5vw,2.4rem);letter-spacing:2px;text-align:center;margin-bottom:12px}
 .sec-hint{text-align:center;color:var(--muted);font-style:italic;margin-bottom:40px}
+.scroll-note{font-family:'Ruslan Display',cursive;color:var(--cinnabar);font-style:normal;letter-spacing:1px;font-size:.95rem}
 .rule{width:140px;height:0;border-top:1px solid var(--gold);margin:0 auto 34px;position:relative}
 .rule::after{
   content:"❦";
@@ -52,7 +53,8 @@ section.block{padding:90px 0}
 
 /* Карта */
 .map-sec{background:var(--cream);border-top:3px double var(--cinnabar);border-bottom:3px double var(--cinnabar)}
-#map{height:560px;border:2px solid var(--gold);border-radius:10px}
+.map-wrap{overflow:hidden;border:2px solid var(--gold);border-radius:10px;max-width:100%;margin:0 auto}
+#map{width:100%;height:560px;border:none;border-radius:0}
 .seal-marker{background:radial-gradient(circle at 30% 30%,#c8a050,#8b1a1a 70%);color:#fff8e7;border:2px solid #f1e4c3;border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-family:'Ruslan Display',cursive;font-size:1.15rem;box-shadow:0 3px 8px rgba(0,0,0,.4);cursor:pointer;transition:transform .2s}
 .seal-marker:hover{transform:scale(1.15)}
 
@@ -209,8 +211,7 @@ footer a{color:var(--cinnabar)}
     <div class="container">
       <h2 class="sec-title">Карта маршрута</h2>
       <div class="rule"></div>
-      <p class="sec-hint">Печати пронумерованы по порядку пути. Нажмите на печать, чтобы открыть предание</p>
-      <div id="map"></div>
+      <p class="sec-hint"><span class="scroll-note">Чтобы пройти маршрут по шагам — листайте ниже</span><br>Печати пронумерованы по порядку пути. Нажмите на печать, чтобы открыть предание</p>      <div class="map-wrap"><div id="map"></div></div>
     </div>
   </section>
 
