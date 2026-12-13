@@ -138,10 +138,20 @@ footer a{color:var(--cinnabar)}
   section.block{padding:64px 0}
   .floating-back{bottom:20px;right:20px;padding:12px 18px;font-size:0.85rem}
 }
+
+@media(max-width:768px){
+  .stop{grid-template-columns:1fr; padding:34px 0 44px; gap:22px}
+  .stop .dot{left:14px; top:14px; width:40px; height:40px; font-size:1.05rem; border-width:2px; z-index:5}
+  .stop-media{order:1}
+  .stop-body{order:2; padding:0 16px}
+  .stop.flip .stop-media{order:1}
+  .stop.flip .stop-body{order:2}
+  .stop-media img{aspect-ratio:16/10}
+  .stop-divider{padding:8px 0}
+}
+  
 @media(max-width:560px){
   .p-grid{grid-template-columns:1fr}
-  .stop{padding-left:60px}
-  .stop .dot{left:4px;width:42px;height:42px}
   .stop-divider{padding-left:60px}
 }
 </style>
